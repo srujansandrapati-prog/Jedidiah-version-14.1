@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <title>Jedidiah — Daily Companion &amp; Exam Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: { fontCache: 'global' },
+      startup: { typeset: false }
+    };
+  </script>
+
+  <!-- Offline-First Vendor Loader -->
+  <script>
+    (function () {
+      function loadWithFallback(localSrc, cdnSrc, onReady) {
+        var s = document.createElement('script');
+        s.src = localSrc;
+        s.async = false;
+        s.onload = function () { if (onReady) onReady(true); };
+        s.onerror = function () {
+          var fb = document.createElement('script');
+          fb.src = cdnSrc;
+          fb.async = false;
+          fb.onload = function () { if (onReady) onReady(false); };
+          document.head.appendChild(fb);
+        };
+        document.head.appendChild(s);
+      }
+
+      loadWithFallback('./vendor/chart.umd.min.js', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js');
+      loadWithFallback('./vendor/jszip.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      loadWithFallback('./vendor/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', function (usedLocal) {
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = usedLocal
+            ? './vendor/pdf.worker.min.js'
+            : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        }
+      });
+      loadWithFallback('./vendor/tex-svg.js', 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js');
+    })();
+  </script>
+</head>
+<body>
+  <!-- Branded Splash Screen -->
+  <div id="splash-screen" class="splash-screen hidden" role="dialog" aria-label="Jedidiah Welcome">
+    <div class="splash-bg-art" aria-hidden="true">
+      <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0B2E59"/>
+            <stop offset="30%" stop-color="#28588E"/>
+            <stop offset="52%" stop-color="#F6C88B"/>
+            <stop offset="68%" stop-color="#FFE2AD"/>
+            <stop offset="86%" stop-color="#1A355B"/>
+            <stop offset="100%" stop-color="#071936"/>
+          </linearGradient>
+          <radialGradient id="spSun" cx="50%" cy="56%" r="36%">
+            <stop offset="0%" stop-color="#FFF9E6" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="#F7C77B" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#F7C77B" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="390" height="844" fill="url(#spSky)"/>
+        <ellipse cx="195" cy="485" rx="220" ry="200" fill="url(#spSun)"/>
+        <path d="M0 570 Q95 510 195 545 T390 520 L390 844 L0 844 Z" fill="#183254" opacity="0.55"/>
+        <path d="M0 630 Q120 565 195 535 Q275 568 390 645 L390 844 L0 844 Z" fill="#0B1F3A"/>
+        <rect x="190" y="425" width="10" height="122" rx="2" fill="#3D2618"/>
+        <rect x="155" y="458" width="80" height="10" rx="2" fill="#3D2618"/>
+      </svg>
+    </div>
+    <div class="splash-content">
+      <div class="splash-top">
+        <div class="splash-emblem" aria-hidden="true"><img class="splash-logo-img" src="./assets/icons/app-icon-512.png" alt="Jedidiah Logo" /></div>
+        <h1 class="splash-title">Jedidiah</h1>
+        <p class="splash-tagline">Prepare with purpose.<br/>Grow with discipline.</p>
+      </div>
+      <div class="splash-bottom">
+        <p class="splash-verse">“I can do all things<br/>through Christ who<br/>strengthens me.”</p>
+        <div class="splash-ref">— Philippians 4:13</div>
+        <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop for Mobile Slide-Out Navigation Drawer -->
+  <div id="nav-backdrop" class="nav-backdrop hidden" aria-hidden="true"></div>
+
+  <div id="app-shell">
+    <!-- Collapsible Navigation Drawer (Mobile Slide-Out via ☰ / Desktop Collapsible Left Sidebar) -->
+    <aside class="desktop-sidebar" id="desktop-sidebar" aria-label="Primary Navigation">
+      <div class="ds-brand">
+        <img class="brand-logo-img" id="drawer-logo" src="./assets/icons/app-icon-192.png" alt="Jedidiah" />
+        <div class="ds-brand-text" style="flex:1; min-width:0;">
+          <div class="ds-brand-title">Jedidiah</div>
+          <div class="ds-brand-sub" id="drawer-user-sub">Prepare · Grow · Excel</div>
+        </div>
+        <button id="btn-drawer-close" class="drawer-close-btn" type="button" aria-label="Close Menu">✕</button>
+      </div>
+
+      <nav class="ds-nav">
+        <button class="nav-item active" data-tab="today" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>Today</span>
+        </button>
+
+        <button class="nav-item" data-tab="exams" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="13" x2="15" y2="13"></line>
+            <line x1="9" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span>Exams</span>
+        </button>
+
+        <button class="nav-item" data-tab="progress" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Progress</span>
+        </button>
+
+        <button class="nav-item" data-tab="journal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5V19a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3.5A1.5 1.5 0 0 1 2 19V5.5z"></path>
+            <line x1="12" y1="4" x2="12" y2="21"></line>
+          </svg>
+          <span>Journal</span>
+        </button>
+
+        <button class="nav-item" data-tab="hub" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+          </svg>
+          <span>Hub</span>
+        </button>
+      </nav>
+
+      <div class="ds-footer">
+        <div id="ds-verse-card" class="ds-verse-card">
+          <p id="ds-verse-text">“Commit to the Lord whatever you do, and He will establish your plans.”</p>
+          <span id="ds-verse-ref">— Proverbs 16:3</span>
+        </div>
+        <button id="btn-sidebar-theme" class="btn btn-secondary btn-sm" type="button" style="width:100%;">
+          <span id="sidebar-theme-label">🌙 Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport Column -->
+    <div class="shell-column">
+      <!-- Top Contextual Header with 3-Line Menu Button in Top-Left -->
+      <header class="app-header">
+        <div class="header-left">
+          <button id="btn-nav-drawer" class="icon-btn hamburger-btn" type="button" aria-label="Open Navigation Menu" title="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div id="header-leading-badge" class="header-avatar desktop-only-badge" aria-hidden="true">S</div>
+          <div class="header-titles">
+            <h1 id="header-title">Good Morning, Srujan! 👋</h1>
+            <p id="header-subtitle">Mon, 21 Dec 2026</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sync-pill" class="sync-pill offline hidden" type="button" title="Cloud Sync Status">
+            <span class="sync-dot"></span>
+            <span id="sync-pill-text">Offline</span>
+          </button>
+          <button id="btn-theme-header" class="icon-btn mobile-only-theme" type="button" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
+            <span id="header-theme-icon" style="font-size:0.95rem;">🌙</span>
+          </button>
+          <button id="btn-global-search" class="icon-btn" type="button" aria-label="Semantic Search" title="Search Jedidiah (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button id="btn-voice-companion" class="icon-btn icon-btn--primary" type="button" aria-label="Jonathan AI Companion" title="Talk to Jonathan AI">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Tab Viewport -->
+      <main id="app-main" class="app-main" role="main"></main>
+
+      <!-- Persistent Audio Dock -->
+      <section id="audio-dock" class="audio-dock hidden" aria-label="Audio Player">
+        <div class="dock-progress-wrap" id="dock-seek-bar" role="slider" aria-label="Audio Progress" tabindex="0">
+          <div class="dock-progress-fill" id="dock-progress-fill"></div>
+        </div>
+        <div class="dock-body">
+          <div class="dock-meta">
+            <div class="dock-disc" id="dock-disc">♪</div>
+            <div class="dock-text">
+              <div class="dock-title" id="dock-title">No track selected</div>
+              <div class="dock-sub" id="dock-sub">0:00 / 0:00</div>
+            </div>
+          </div>
+          <div class="dock-controls">
+            <button id="dock-prev" class="dock-btn" type="button" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button id="dock-play" class="dock-btn dock-btn--play" type="button" aria-label="Play or Pause">
+              <svg id="dock-play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button id="dock-next" class="dock-btn" type="button" aria-label="Next track">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+            </button>
+            <button id="dock-close" class="dock-btn dock-btn--close" type="button" aria-label="Close player">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating AI Companion Orb -->
+  <button id="fab-ai-assistant" class="fab-ai" type="button" aria-label="Open Jonathan AI Companion" title="Ask Jonathan AI (Commands &amp; Care)">
+    <img class="fab-ai__img" src="./assets/icons/ai-assistant-192.png" alt="" aria-hidden="true" />
+    <span class="fab-ai__label">AI</span>
+  </button>
+
+  <!-- Global Overlays -->
+  <div id="exam-workspace" class="exam-workspace hidden" aria-label="CBT Exam Mode"></div>
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+  <div id="fullscreen-overlay" class="fullscreen-overlay hidden"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    window.__jedidiahBooted = false;
+    function showBootDiag(msg) {
+      var main = document.getElementById('app-main');
+      if (main && !window.__jedidiahBooted) {
+        main.innerHTML =
+          '<div class="card"><h2 class="card-title">Jedidiah Boot Diagnostic</h2>' +
+          '<pre style="white-space:pre-wrap;font-size:0.8rem;color:#DC2626;">' +
+          String(msg) +
+          '</pre></div>';
+      }
+    }
+    window.addEventListener('error', function (e) {
+      showBootDiag((e.message || 'Script error') + (e.filename ? '\nFile: ' + e.filename + ':' + e.lineno : ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      showBootDiag('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+    });
+  </script>
+  <script type="module" src="./js/app.js" onerror="showBootDiag('Failed to load ./js/app.js module')"></script>
+</body>
+</html>

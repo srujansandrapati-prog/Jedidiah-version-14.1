@@ -1,0 +1,37 @@
+{
+  "name": "Jedidiah \u2014 Daily Companion & Exam Studio",
+  "short_name": "Jedidiah",
+  "description": "Offline-first daily timetable, strict wake-up alarms, 3D diary, and GATE/ESE/TSPSC CBT mock test studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15253E",
+  "theme_color": "#15253E",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
